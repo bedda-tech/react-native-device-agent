@@ -4,6 +4,11 @@ import { ScreenshotPreprocessor } from './ScreenshotPreprocessor';
 import { ToolParser } from './ToolParser';
 import { PHONE_TOOLS } from '../tools/PhoneTools';
 import { ToolRegistry } from '../tools/ToolRegistry';
+import {
+  APP_BRIDGE_PROMPT,
+  APP_BRIDGE_TOOLS,
+  APP_BRIDGE_UNAVAILABLE,
+} from '../bridge/appBridge';
 
 // react-native-accessibility-controller is a peer dep; import lazily so the
 // package can compile in environments where the native module is absent.
@@ -101,6 +106,9 @@ export class AgentLoop {
       this.tools = [...PHONE_TOOLS];
     }
     this.registerDefaultTools();
+    if (options.appBridge) {
+      this.registerAppBridge(options.appBridge);
+    }
   }
 
   /**
@@ -411,6 +419,28 @@ export class AgentLoop {
   // ---------------------------------------------------------------------------
   // Default tool handlers (wired to react-native-accessibility-controller)
   // ---------------------------------------------------------------------------
+
+  /**
+   * Offer the foreground app's app_* tools. They sit beside the phone tools and
+   * do not depend on toolFilter. A missing or failing bridge answers
+   * APP_BRIDGE_UNAVAILABLE, so the model falls back to the screen tools.
+   */
+  private registerAppBridge(client: NonNullable<AgentOptions['appBridge']>): void {
+    for (const tool of APP_BRIDGE_TOOLS) {
+      const name = tool.name.slice('app_'.length) as 'snapshot' | 'query' | 'act';
+      this.registerTool(tool, async (args) => {
+        try {
+          const out = await client(name, args);
+          return out ?? APP_BRIDGE_UNAVAILABLE;
+        } catch {
+          return APP_BRIDGE_UNAVAILABLE;
+        }
+      });
+    }
+    this.options.systemPromptSuffix = [this.options.systemPromptSuffix.trim(), APP_BRIDGE_PROMPT]
+      .filter(Boolean)
+      .join('\n');
+  }
 
   private registerDefaultTools(): void {
     const phoneTool = (name: string) =>

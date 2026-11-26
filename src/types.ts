@@ -1,9 +1,25 @@
 /**
+ * Sends one tool call to the foreground app's bridge. Resolve null (or reject)
+ * when no bridge is listening.
+ */
+export type AppBridgeClient = (
+  name: 'snapshot' | 'query' | 'act',
+  input: unknown,
+) => Promise<unknown | null>;
+
+/**
  * Configuration for the agent loop.
  */
 export interface AgentOptions {
   /** LLM provider instance (on-device or cloud). */
   provider: LLMProviderInterface;
+  /**
+   * Optional bridge into the foreground app's own agent tools (`app_snapshot`,
+   * `app_query`, `app_act`). When set, the loop offers those tools and their
+   * prompt line. A tool answers `{ available: false }` when the client returns
+   * null or throws, and the model then uses the screen tools. Default: off.
+   */
+  appBridge?: AppBridgeClient;
   /** Maximum number of observe-think-act cycles before giving up. Default: 20. */
   maxSteps?: number;
   /** Milliseconds to wait after an action for the screen to settle. Default: 500. */

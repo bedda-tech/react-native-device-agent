@@ -4,6 +4,7 @@
 
 export type {
   AgentOptions,
+  AppBridgeClient,
   AgentEvent,
   AgentAction,
   ToolCall,
@@ -36,6 +37,17 @@ export { ToolRegistry } from './tools/ToolRegistry';
 export { PHONE_TOOLS, PHONE_TOOL_PRESETS } from './tools/PhoneTools';
 export { toOpenAIFunction, toAnthropicTool, toGemmaFunction, validateArgs } from './tools/ToolSchema';
 export { ToolBuilder } from './tools/ToolBuilder';
+
+// ---------------------------------------------------------------------------
+// App bridge (optional app_* tools served by the foreground app)
+// ---------------------------------------------------------------------------
+
+export {
+  APP_BRIDGE_TOOLS,
+  APP_BRIDGE_PROMPT,
+  APP_BRIDGE_UNAVAILABLE,
+  createFetchBridgeClient,
+} from './bridge/appBridge';
 
 // ---------------------------------------------------------------------------
 // Providers

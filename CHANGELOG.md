@@ -7,6 +7,9 @@ and [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- Optional `appBridge` option on `AgentLoop` (off by default): offers the foreground app's `app_snapshot`, `app_query` and `app_act` tools, falls back to the screen tools when the app answers nothing, plus `createFetchBridgeClient` and `APP_BRIDGE_TOOLS` exports
+
 ## [1.3.0] – 2026-11-17
 
 ### Added
