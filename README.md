@@ -11,8 +11,11 @@ Part of the [Deft](https://github.com/bedda-tech/deft) ecosystem: an open-source
 npm install react-native-device-agent react-native-accessibility-controller
 ```
 
-<!-- TODO before npm publish: record a 20-40 s screen capture of an agent run, save as docs/demo.gif, and uncomment the line below. -->
-<!-- ![Agent running a task on Android](docs/demo.gif) -->
+<p align="center">
+  <img src="docs/demo.gif" alt="Agent opening Settings and turning on dark theme on Android" width="280" />
+</p>
+
+<p align="center"><sub>A real 33-second agent run: "Open Settings and turn on dark theme", unedited apart from the trim. Recorded on an x86_64 Android emulator with the cloud-model path (Claude Sonnet 5.5 through OpenRouter); the on-device Gemma model is not used in this recording. Recorded in the Deft app with fixes that land in the next release.</sub></p>
 
 ```typescript
 import { useAgent, GemmaProvider } from 'react-native-device-agent';
