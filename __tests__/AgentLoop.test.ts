@@ -376,6 +376,29 @@ describe('AgentLoop', () => {
       expect((complete as { type: 'complete'; result: string }).result).toBe('recovered');
     });
 
+    it('treats retryOnError: undefined as the default (no retries, no NaN attempts)', async () => {
+      let calls = 0;
+      const provider: LLMProviderInterface = {
+        async generate(): Promise<string> { return ''; },
+        async generateWithTools(): Promise<string> {
+          calls++;
+          return `{"name":"task_complete","arguments":{"summary":"ok"}}`;
+        },
+      };
+
+      const loop = new AgentLoop({
+        provider,
+        maxSteps: 5,
+        settleMs: 0,
+        retryOnError: undefined,
+      } as unknown as ConstructorParameters<typeof AgentLoop>[0]);
+
+      const events = await collectWithTimers(loop, 'Undefined retry option');
+
+      expect(calls).toBe(1);
+      expect(events.find((e) => e.type === 'complete')).toBeDefined();
+    });
+
     it('emits error when provider fails more times than retryOnError allows', async () => {
       let calls = 0;
       const alwaysFailsProvider: LLMProviderInterface = {

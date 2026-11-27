@@ -34,7 +34,12 @@ export class ScreenSerializer {
    */
   static serialize(tree: unknown): string {
     const lines: string[] = ['=== SCREEN STATE ==='];
-    ScreenSerializer.walkNode(tree as A11yNode, lines, 0);
+    // Android's getAccessibilityTree() returns an array of root nodes; a single
+    // root object is also accepted. Walk every root either way.
+    const roots = Array.isArray(tree) ? tree : [tree];
+    for (const root of roots) {
+      ScreenSerializer.walkNode(root as A11yNode, lines, 0);
+    }
     return lines.join('\n');
   }
 

@@ -15,6 +15,19 @@ const makeNode = (overrides: object = {}) => ({
 });
 
 describe('ScreenSerializer.serialize', () => {
+  it('walks every root when the tree is an array (Android getAccessibilityTree shape)', () => {
+    const tree = [
+      makeNode({ nodeId: '7', className: 'android.widget.FrameLayout', text: null, children: [
+        makeNode({ nodeId: '8', text: 'Settings' }),
+      ] }),
+    ];
+    const result = ScreenSerializer.serialize(tree);
+    expect(result).not.toBe('=== SCREEN STATE ===');
+    expect(result).toContain('[node:7]');
+    expect(result).toContain('[node:8]');
+    expect(result).toContain('"Settings"');
+  });
+
   it('starts with the screen state header', () => {
     const result = ScreenSerializer.serialize(makeNode());
     expect(result.startsWith('=== SCREEN STATE ===')).toBe(true);
