@@ -81,6 +81,11 @@ export class AgentLoop {
   get task(): string | null { return this._task; }
 
   constructor(options: AgentOptions) {
+    // Drop undefined entries so an explicit `retryOnError: undefined` (an unset
+    // setting passed through) does not overwrite the default with undefined.
+    const definedOptions = Object.fromEntries(
+      Object.entries(options).filter(([, value]) => value !== undefined),
+    ) as AgentOptions;
     this.options = {
       maxSteps: 20,
       settleMs: 500,
@@ -90,7 +95,7 @@ export class AgentLoop {
       maxScreenLength: 6000,
       timeoutMs: 0,
       context: {},
-      ...options,
+      ...definedOptions,
     };
     this.registry = new ToolRegistry();
     const { toolFilter } = options;
